@@ -1,14 +1,21 @@
 {
   "name": "Cartography",
   "version": "0.1.0",
-  "namespace": "bh.cartography",
+  "namespace": "entrhopi.cartography",
   "package": "Cartography.dll",
   "manifest_version": 1,
 
   "description": "Cartography overlay for Blish HUD.",
   "dependencies": {
-    "bh.blishhud": ">=1.2.0"
+    "bh.blishhud": ">=1.3.0",
+    "bh.community.pathing": ">=1.14.5"
   },
+  "contributors": [
+    {
+      "name": "entrhopi",
+      "username": "entrhopi.3067"
+    }
+  ],
 
   "directories": [ "cartography-data" ],
   "enabled_without_gw2": false,
