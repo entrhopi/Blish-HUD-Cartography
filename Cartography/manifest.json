@@ -1,0 +1,17 @@
+{
+  "name": "Cartography",
+  "version": "0.1.0",
+  "namespace": "bh.cartography",
+  "package": "Cartography.dll",
+  "manifest_version": 1,
+
+  "description": "Cartography overlay for Blish HUD.",
+  "dependencies": {
+    "bh.blishhud": ">=1.2.0"
+  },
+
+  "directories": [ "cartography-data" ],
+  "enabled_without_gw2": false,
+
+  "api_permissions": {}
+}
