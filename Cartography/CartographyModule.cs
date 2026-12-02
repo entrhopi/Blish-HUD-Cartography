@@ -2,11 +2,13 @@
 using System.Threading.Tasks;
 using Blish_HUD;
 using Blish_HUD.Controls;
+using Blish_HUD.Input;
 using Blish_HUD.Modules;
 using Blish_HUD.Modules.Managers;
 using Blish_HUD.Settings;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
+using Microsoft.Xna.Framework.Input;
 
 namespace Cartography
 {
@@ -26,6 +28,13 @@ namespace Cartography
         // Define settings that persist between Blish HUD and module updates.
         protected override void DefineSettings(SettingCollection settings)
         {
+            _placeMarkerKeybind = settings.DefineSetting(
+                "PlaceMarker",
+                new KeyBinding(ModifierKeys.Ctrl | ModifierKeys.Shift, Keys.P),
+                () => "Place marker",
+                () => "Places a marker at your current location.");
+
+            _placeMarkerKeybind.Value.Enabled = true;
         }
 
         // Load content and perform long-running initialization here.
@@ -51,10 +60,15 @@ namespace Cartography
         // Clean up any controls, textures, and events created by the module.
         protected override void Unload()
         {
+            if (_placeMarkerKeybind != null) {
+                _placeMarkerKeybind.Value.Enabled = false;
+            }
+
             _cornerIcon?.Dispose();
             _cornerIconTexture?.Dispose();
         }
 
+        private SettingEntry<KeyBinding> _placeMarkerKeybind;
         private Texture2D _cornerIconTexture;
         private CornerIcon _cornerIcon;
     }
