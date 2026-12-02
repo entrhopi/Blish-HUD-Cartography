@@ -1,9 +1,12 @@
 ﻿using System.ComponentModel.Composition;
 using System.Threading.Tasks;
+using Blish_HUD;
+using Blish_HUD.Controls;
 using Blish_HUD.Modules;
 using Blish_HUD.Modules.Managers;
 using Blish_HUD.Settings;
 using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Graphics;
 
 namespace Cartography
 {
@@ -26,8 +29,18 @@ namespace Cartography
         }
 
         // Load content and perform long-running initialization here.
-        protected override async Task LoadAsync()
+        protected override Task LoadAsync()
         {
+            _cornerIconTexture = ContentsManager.GetTexture("corner-icon.png");
+
+            _cornerIcon = new CornerIcon()
+            {
+                Icon = _cornerIconTexture,
+                BasicTooltipText = Name,
+                Parent = GameService.Graphics.SpriteScreen
+            };
+
+            return Task.CompletedTask;
         }
 
         // Run module logic each frame. Keep this fast to avoid blocking the Blish HUD loop.
@@ -38,6 +51,11 @@ namespace Cartography
         // Clean up any controls, textures, and events created by the module.
         protected override void Unload()
         {
+            _cornerIcon?.Dispose();
+            _cornerIconTexture?.Dispose();
         }
+
+        private Texture2D _cornerIconTexture;
+        private CornerIcon _cornerIcon;
     }
 }
