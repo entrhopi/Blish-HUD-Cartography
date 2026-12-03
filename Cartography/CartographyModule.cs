@@ -1,4 +1,5 @@
-﻿using System.ComponentModel.Composition;
+﻿using System;
+using System.ComponentModel.Composition;
 using System.Threading.Tasks;
 using Blish_HUD;
 using Blish_HUD.Controls;
@@ -15,6 +16,8 @@ namespace Cartography
     [Export(typeof(Module))]
     public class CartographyModule : Module
     {
+        private static readonly Logger Logger = Logger.GetLogger<CartographyModule>();
+
         internal SettingsManager SettingsManager => this.ModuleParameters.SettingsManager;
         internal ContentsManager ContentsManager => this.ModuleParameters.ContentsManager;
         internal DirectoriesManager DirectoriesManager => this.ModuleParameters.DirectoriesManager;
@@ -35,6 +38,24 @@ namespace Cartography
                 () => "Places a marker at your current location.");
 
             _placeMarkerKeybind.Value.Enabled = true;
+            _placeMarkerKeybind.Value.Activated += OnPlaceMarkerActivated;
+        }
+
+        private void OnPlaceMarkerActivated(object sender, EventArgs e)
+        {
+            var position = GameService.Gw2Mumble.PlayerCharacter.Position;
+            int mapId = GameService.Gw2Mumble.CurrentMap.Id;
+
+            if (PathingBridge.TryAddMarker(position, mapId, out string error))
+            {
+                Logger.Debug("Placed a marker at {position} on map {mapId}.", position, mapId);
+                ScreenNotification.ShowNotification("Marker placed.");
+            }
+            else
+            {
+                Logger.Warn("Unable to place a marker: {error}", error);
+                ScreenNotification.ShowNotification($"Unable to place marker: {error}", ScreenNotification.NotificationType.Warning);
+            }
         }
 
         // Load content and perform long-running initialization here.
@@ -61,6 +82,7 @@ namespace Cartography
         protected override void Unload()
         {
             if (_placeMarkerKeybind != null) {
+                _placeMarkerKeybind.Value.Activated -= OnPlaceMarkerActivated;
                 _placeMarkerKeybind.Value.Enabled = false;
             }
 
